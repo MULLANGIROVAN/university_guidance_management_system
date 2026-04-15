@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Guidance - Global University Guidance Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="guidance-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Global University Guidance</span>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="guidance.html" class="nav-link active">
+                    <i class="fas fa-university"></i> University Guidance
+                </a>
+                <a href="resume.html" class="nav-link">
+                    <i class="fas fa-file-alt"></i> Resume Builder
+                </a>
+                <a href="calculator.html" class="nav-link">
+                    <i class="fas fa-calculator"></i> Cost Calculator
+                </a>
+                <a href="scholarship.html" class="nav-link">
+                    <i class="fas fa-money-bill-wave"></i> Scholarships
+                </a>
+                <a href="#" id="logoutBtn" class="nav-link logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Search and Filter Section -->
+            <section class="search-section">
+                <div class="search-header">
+                    <h1>Find Your Perfect University</h1>
+                    <p>Search and filter universities that match your academic profile</p>
+                </div>
+                
+                <div class="search-bar">
+                    <div class="search-input-group">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search universities by name...">
+                    </div>
+                    <button id="searchBtn" class="btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="countryFilter">
+                            <i class="fas fa-globe"></i> Country
+                        </label>
+                        <select id="countryFilter">
+                            <option value="">All Countries</option>
+                            <option value="Australia">Australia</option>
+                            <option value="USA">USA</option>
+                            <option value="UK">UK</option>
+                            <option value="Canada">Canada</option>
+                            <option value="Germany">Germany</option>
+                            <option value="Singapore">Singapore</option>
+                            <option value="Ireland">Ireland</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="degreeFilter">
+                            <i class="fas fa-graduation-cap"></i> Degree Type
+                        </label>
+                        <select id="degreeFilter">
+                            <option value="">All Degrees</option>
+                            <option value="Bachelor">Bachelor</option>
+                            <option value="Master">Master</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="fieldFilter">
+                            <i class="fas fa-laptop-code"></i> Field of Study
+                        </label>
+                        <select id="fieldFilter">
+                            <option value="">All Fields</option>
+                            <option value="CSE">Computer Science</option>
+                            <option value="ECE">Electronics</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Chemical">Chemical</option>
+                            <option value="Biotechnology">Biotechnology</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="cgpaFilter">
+                            <i class="fas fa-chart-line"></i> Min CGPA
+                        </label>
+                        <input type="number" id="cgpaFilter" min="0" max="10" step="0.1" placeholder="Your CGPA">
+                    </div>
+
+                    <button id="applyFilters" class="btn-secondary">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                    <button id="clearFilters" class="btn-outline">
+                        <i class="fas fa-times"></i> Clear
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section">
+                <div class="results-header">
+                    <h2>Search Results</h2>
+                    <div class="results-info">
+                        <span id="resultsCount">Loading...</span>
+                        <select id="sortBy" class="sort-select">
+                            <option value="ranking">Sort by Ranking</option>
+                            <option value="fees">Sort by Fees (Low to High)</option>
+                            <option value="fees-desc">Sort by Fees (High to Low)</option>
+                            <option value="name">Sort by Name</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="universitiesList" class="universities-grid">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading universities...</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- University Details Modal -->
+    <div id="universityModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalUniversityName">University Details</h2>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- University details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script src="guidance.js"></script>
+</body>
+</html>
