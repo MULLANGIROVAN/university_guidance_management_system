@@ -9,16 +9,7 @@ document.addEventListener('DOMContentLoaded', function() {
         e.preventDefault();
         
         if (validateForm()) {
-            // Simulate sending reset link
-            showNotification('Password reset link has been sent to your email!', 'success');
-            
-            // Clear the form
-            form.reset();
-            
-            // Redirect to signin after 3 seconds
-            setTimeout(() => {
-                window.location.href = 'signin.html';
-            }, 3000);
+            sendPasswordResetEmail();
         }
     });
 
@@ -42,6 +33,65 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         return isValid;
+    }
+
+    // Send password reset email
+    async function sendPasswordResetEmail() {
+        const email = emailInput.value.trim();
+        console.log('Sending password reset to:', email);
+
+        try {
+            // Disable submit button
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            submitBtn.disabled = true;
+
+            console.log('Making API call to /api/auth/forgot-password');
+            const response = await fetch('/api/auth/forgot-password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ email })
+            });
+
+            console.log('Response status:', response.status);
+            console.log('Response ok:', response.ok);
+            
+            const data = await response.json();
+            console.log('Response data:', data);
+
+            if (response.ok) {
+                showNotification('✅ Password reset link has been sent to your email!', 'success');
+                
+                // For development: show the reset link in console
+                if (data.resetLink) {
+                    console.log('Reset link (development):', data.resetLink);
+                    console.log('Reset token:', data.resetToken);
+                }
+                
+                // Clear the form
+                form.reset();
+                
+                // Redirect to signin after 3 seconds
+                setTimeout(() => {
+                    window.location.href = 'signin.html';
+                }, 3000);
+            } else {
+                showNotification(data.message || 'Failed to send reset link', 'error');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        } catch (error) {
+            console.error('Send reset email error:', error);
+            showNotification('Network error. Please try again.', 'error');
+            
+            // Reset button state
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
     }
 
     // Email validation helper

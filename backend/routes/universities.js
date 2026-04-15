@@ -1,6 +1,7 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const University = require('../models/University');
+const Notification = require('../models/Notification');
 
 const router = express.Router();
 
@@ -150,6 +151,17 @@ router.post('/', authenticateToken, async (req, res) => {
 
         await university.save();
         console.log('University created successfully');
+        
+        // Create notification for all users
+        const notification = new Notification({
+            title: 'New University Added',
+            message: `${university.name} has been added to our database with new ${university.degreeType} programs`,
+            type: 'university',
+            relatedId: university._id
+        });
+        
+        await notification.save();
+        console.log('Notification created for new university');
         
         res.status(201).json(university);
     } catch (error) {

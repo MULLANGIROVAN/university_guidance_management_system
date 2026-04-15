@@ -123,11 +123,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = await response.json();
 
             if (response.ok) {
-                // Store token and user data
-                cloudStorage.setToken(data.token);
-                cloudStorage.setUser(JSON.stringify(data.user));
+                // Store token and user data in localStorage
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
                 
-                showNotification('Account created successfully! Redirecting to dashboard...', 'success');
+                showNotification('✅ Account created successfully! Redirecting to dashboard...', 'success');
                 
                 // Redirect to dashboard after 2 seconds
                 setTimeout(() => {

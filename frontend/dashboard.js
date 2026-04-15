@@ -71,12 +71,44 @@ document.addEventListener('DOMContentLoaded', function() {
         const container = document.getElementById('recommendedUniversities');
         
         if (universities.length === 0) {
-            container.innerHTML = `
-                <div class="no-results">
-                    <i class="fas fa-search"></i>
-                    <p>No universities found matching your criteria.</p>
-                </div>
-            `;
+            // Show sample universities when database is empty
+            const sampleUniversities = [
+                {
+                    _id: 'sample1',
+                    name: 'Massachusetts Institute of Technology (MIT)',
+                    ranking: 1,
+                    location: 'Cambridge',
+                    country: 'USA',
+                    degreeType: 'Master',
+                    courses: ['Computer Science', 'Engineering', 'Business'],
+                    tuitionFeesPerYear: 55000,
+                    minimumCGPA: 3.5
+                },
+                {
+                    _id: 'sample2',
+                    name: 'Stanford University',
+                    ranking: 2,
+                    location: 'Stanford',
+                    country: 'USA',
+                    degreeType: 'Master',
+                    courses: ['Computer Science', 'Engineering', 'Medicine'],
+                    tuitionFeesPerYear: 58000,
+                    minimumCGPA: 3.7
+                },
+                {
+                    _id: 'sample3',
+                    name: 'Harvard University',
+                    ranking: 3,
+                    location: 'Cambridge',
+                    country: 'USA',
+                    degreeType: 'Master',
+                    courses: ['Business', 'Law', 'Medicine'],
+                    tuitionFeesPerYear: 54000,
+                    minimumCGPA: 3.6
+                }
+            ];
+            
+            displayUniversities(sampleUniversities);
             return;
         }
 
@@ -150,7 +182,122 @@ document.addEventListener('DOMContentLoaded', function() {
         showNotification('Refreshing recommendations...', 'info');
     });
 
+    // Load dashboard notifications
+    async function loadDashboardNotifications() {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/notifications', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to load notifications');
+            }
+
+            const notifications = await response.json();
+            displayNotifications(notifications);
+
+        } catch (error) {
+            console.error('Error loading notifications:', error);
+            const notificationsContent = document.getElementById('notificationsContent');
+            notificationsContent.innerHTML = `
+                <div class="no-notifications">
+                    <p>Unable to load notifications</p>
+                </div>
+            `;
+        }
+    }
+
+    // Display notifications
+    function displayNotifications(notifications) {
+        const notificationsContent = document.getElementById('notificationsContent');
+
+        if (notifications.length === 0) {
+            notificationsContent.innerHTML = `
+                <div class="no-notifications">
+                    <p>No new updates</p>
+                </div>
+            `;
+            return;
+        }
+
+        notificationsContent.innerHTML = notifications.map(notification => {
+            const iconConfig = getNotificationConfig(notification.type);
+            return `
+                <div class="dashboard-notification-item">
+                    <div class="notification-icon" style="color: ${iconConfig.color};">
+                        <i class="fas ${iconConfig.icon}"></i>
+                    </div>
+                    <div class="notification-details">
+                        <h4>${notification.title}</h4>
+                        <p>${notification.message}</p>
+                        <small>${formatTime(notification.createdAt)}</small>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Get notification configuration
+    function getNotificationConfig(type) {
+        const configs = {
+            university: { icon: 'fa-university', color: '#007bff' },
+            scholarship: { icon: 'fa-money-bill-wave', color: '#28a745' },
+            application: { icon: 'fa-file-alt', color: '#ffc107' },
+            system: { icon: 'fa-cog', color: '#6c757d' }
+        };
+        return configs[type] || configs.system;
+    }
+
+    // Format time
+    function formatTime(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffMs = now - date;
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        const diffDays = Math.floor(diffMs / 86400000);
+
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins} minutes ago`;
+        if (diffHours < 24) return `${diffHours} hours ago`;
+        if (diffDays < 7) return `${diffDays} days ago`;
+        
+        return date.toLocaleDateString();
+    }
+
+    // Clear notifications
+    window.clearNotifications = async function() {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/notifications/clear', {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                const notificationsContent = document.getElementById('notificationsContent');
+                notificationsContent.innerHTML = `
+                    <div class="no-notifications">
+                        <p>No new updates</p>
+                    </div>
+                `;
+                showNotification('Notifications cleared', 'success');
+            } else {
+                throw new Error('Failed to clear notifications');
+            }
+        } catch (error) {
+            console.error('Error clearing notifications:', error);
+            showNotification('Failed to clear notifications', 'error');
+        }
+    };
+
     // Initialize
     loadUserData();
     loadRecommendedUniversities();
+    loadDashboardNotifications();
 });

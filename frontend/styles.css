@@ -3589,3 +3589,101 @@ overflow: hidden;
         margin: 1rem;
     }
 }
+
+/* Dashboard Notifications */
+.dashboard-notifications {
+    background: var(--bg-white);
+    border-bottom: 1px solid var(--border-color);
+    padding: 1rem 2rem;
+}
+
+.dashboard-notifications .notifications-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.dashboard-notifications .notifications-header h3 {
+    color: var(--text-dark);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.dashboard-notifications .notifications-content {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+}
+
+.dashboard-notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    min-width: 300px;
+    max-width: 350px;
+    transition: var(--transition);
+}
+
+.dashboard-notification-item:hover {
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+}
+
+.dashboard-notification-item .notification-icon {
+    font-size: 1.25rem;
+    min-width: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dashboard-notification-item .notification-details h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.dashboard-notification-item .notification-details p {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.875rem;
+    color: var(--text-dark);
+    line-height: 1.4;
+}
+
+.dashboard-notification-item .notification-details small {
+    font-size: 0.75rem;
+    color: var(--text-light);
+}
+
+.dashboard-notifications .no-notifications {
+    text-align: center;
+    color: var(--text-light);
+    font-style: italic;
+    padding: 1rem;
+}
+
+@media (max-width: 768px) {
+    .dashboard-notifications {
+        padding: 1rem;
+    }
+    
+    .dashboard-notifications .notifications-content {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    .dashboard-notification-item {
+        min-width: 100%;
+        max-width: 100%;
+    }
+}

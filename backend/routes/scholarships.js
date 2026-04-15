@@ -1,6 +1,7 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const Scholarship = require('../models/Scholarship');
+const Notification = require('../models/Notification');
 
 const router = express.Router();
 
@@ -91,6 +92,17 @@ router.post('/', authenticateToken, async (req, res) => {
         });
         
         await newScholarship.save();
+        
+        // Create notification for all users
+        const notification = new Notification({
+            title: 'New Scholarship Available',
+            message: `${newScholarship.name} is now available for ${newScholarship.field} students - Amount: ${newScholarship.amount}`,
+            type: 'scholarship',
+            relatedId: newScholarship._id
+        });
+        
+        await notification.save();
+        console.log('Notification created for new scholarship');
         
         res.status(201).json(newScholarship);
     } catch (error) {

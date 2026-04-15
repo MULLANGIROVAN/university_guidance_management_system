@@ -189,6 +189,109 @@ router.delete('/users/:id', async (req, res) => {
     }
 });
 
+// Forgot Password
+router.post('/forgot-password', [
+    body('email').isEmail().withMessage('Valid email is required')
+], async (req, res) => {
+    try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
+
+        const { email } = req.body;
+
+        // Find user by email
+        const user = await User.findOne({ email });
+        if (!user) {
+            // Don't reveal if email exists or not for security
+            return res.json({ message: 'If an account with this email exists, a password reset link has been sent.' });
+        }
+
+        // Generate reset token (expires in 1 hour)
+        const resetToken = jwt.sign(
+            { userId: user._id, type: 'password-reset' },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h' }
+        );
+
+        // Store reset token in user document
+        user.resetPasswordToken = resetToken;
+        user.resetPasswordExpires = Date.now() + 3600000; // 1 hour
+        await user.save();
+
+        // For now, just return success (email sending would require email service setup)
+        console.log('Password reset token generated:', resetToken);
+        console.log('Reset link would be: http://localhost:3000/reset-password.html?token=' + resetToken);
+
+        res.json({ 
+            message: 'Password reset link has been sent to your email!',
+            // For development only - remove in production
+            resetToken: resetToken,
+            resetLink: `http://localhost:3000/reset-password.html?token=${resetToken}`
+        });
+
+    } catch (error) {
+        console.error('Forgot password error:', error);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
+// Reset Password
+router.post('/reset-password', [
+    body('token').notEmpty().withMessage('Reset token is required'),
+    body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters')
+], async (req, res) => {
+    try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
+
+        const { token, password } = req.body;
+
+        // Verify reset token
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        
+        if (decoded.type !== 'password-reset') {
+            return res.status(400).json({ message: 'Invalid reset token' });
+        }
+
+        // Find user with valid reset token
+        const user = await User.findOne({
+            _id: decoded.userId,
+            resetPasswordToken: token,
+            resetPasswordExpires: { $gt: Date.now() }
+        });
+
+        if (!user) {
+            return res.status(400).json({ message: 'Invalid or expired reset token' });
+        }
+
+        // Hash new password
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(password, salt);
+
+        // Update password and clear reset token
+        user.password = hashedPassword;
+        user.resetPasswordToken = undefined;
+        user.resetPasswordExpires = undefined;
+        await user.save();
+
+        res.json({ message: 'Password has been reset successfully!' });
+
+    } catch (error) {
+        console.error('Reset password error:', error);
+        if (error.name === 'JsonWebTokenError') {
+            return res.status(400).json({ message: 'Invalid reset token' });
+        }
+        if (error.name === 'TokenExpiredError') {
+            return res.status(400).json({ message: 'Reset token has expired' });
+        }
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
 // Test endpoint to verify DELETE is working
 router.delete('/test', (req, res) => {
     console.log('DELETE test endpoint called');

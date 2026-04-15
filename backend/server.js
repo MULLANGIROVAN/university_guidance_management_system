@@ -10,6 +10,7 @@ const universityRoutes = require('./routes/universities');
 const resumeRoutes = require('./routes/resumes');
 const scholarshipRoutes = require('./routes/scholarships');
 const applicationRoutes = require('./routes/applications');
+const notificationRoutes = require('./routes/notifications');
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use('/api/universities', universityRoutes);
 app.use('/api/resumes', resumeRoutes);
 app.use('/api/scholarships', scholarshipRoutes);
 app.use('/api/applications', applicationRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // MongoDB Connection
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/university-guidance', {
