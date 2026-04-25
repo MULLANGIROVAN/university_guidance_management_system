@@ -26,6 +26,52 @@ document.addEventListener('DOMContentLoaded', function() {
         }, 5000);
     }
 
+    // Wishlist functionality
+    function getWishlist() {
+        const wishlist = localStorage.getItem('universityWishlist');
+        return wishlist ? JSON.parse(wishlist) : [];
+    }
+
+    function saveWishlist(wishlist) {
+        localStorage.setItem('universityWishlist', JSON.stringify(wishlist));
+    }
+
+    function isWishlisted(universityId) {
+        const wishlist = getWishlist();
+        return wishlist.includes(universityId);
+    }
+
+    window.toggleWishlist = function(universityId) {
+        const wishlist = getWishlist();
+        const index = wishlist.indexOf(universityId);
+        
+        if (index > -1) {
+            // Remove from wishlist
+            wishlist.splice(index, 1);
+            showNotification('Removed from wishlist', 'info');
+        } else {
+            // Add to wishlist
+            wishlist.push(universityId);
+            showNotification('Added to wishlist', 'success');
+        }
+        
+        saveWishlist(wishlist);
+        
+        // Reload universities to update wishlist buttons
+        loadUniversities(getCurrentFilters());
+    };
+
+    function getCurrentFilters() {
+        return {
+            search: document.getElementById('searchInput').value,
+            country: document.getElementById('countryFilter').value,
+            degree: document.getElementById('degreeFilter').value,
+            field: document.getElementById('fieldFilter').value,
+            cgpa: document.getElementById('cgpaFilter').value,
+            wishlist: document.getElementById('wishlistFilter').value
+        };
+    }
+
     // Load universities and colleges
     async function loadUniversities(filters = {}) {
         try {
@@ -78,8 +124,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 allInstitutions = allInstitutions.filter(inst => inst.degreeType === filters.degreeType);
             }
             
-            if (filters.minCGPA) {
-                allInstitutions = allInstitutions.filter(inst => inst.minimumCGPA <= parseFloat(filters.minCGPA));
+            if (filters.cgpa) {
+                allInstitutions = allInstitutions.filter(inst => 
+                    parseFloat(inst.minimumCGPA) <= parseFloat(filters.cgpa)
+                );
+            }
+            
+            // Apply wishlist filter
+            if (filters.wishlist === 'wishlist') {
+                const wishlist = getWishlist();
+                allInstitutions = allInstitutions.filter(inst => 
+                    wishlist.includes(inst._id)
+                );
             }
 
             // Apply sorting
@@ -136,11 +192,21 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        container.innerHTML = institutions.map(inst => `
+        container.innerHTML = institutions.map(inst => {
+            const isInWishlist = isWishlisted(inst._id);
+            return `
             <div class="university-card">
+                <div class="corner-decoration top-left"></div>
+                <div class="corner-decoration bottom-right"></div>
+                <div class="gradient-overlay"></div>
                 <div class="university-header">
                     <h3>${inst.name}</h3>
-                    <span class="university-ranking">#${inst.ranking || 'N/A'}</span>
+                    <div class="header-actions">
+                        <span class="university-ranking">#${inst.ranking || 'N/A'}</span>
+                        <button class="wishlist-btn ${isInWishlist ? 'wishlisted' : ''}" onclick="toggleWishlist('${inst._id}')" title="${isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="institution-type-badge">
                     <span class="institution-type">University</span>
@@ -175,8 +241,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         <i class="fas fa-calculator"></i> Calculate Cost
                     </button>
                 </div>
-            </div>
-        `).join('');
+            </div>`;
+        }).join('');
     }
 
     // View institution details
@@ -295,6 +361,7 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('degreeFilter').value = '';
         document.getElementById('fieldFilter').value = '';
         document.getElementById('cgpaFilter').value = '';
+        document.getElementById('wishlistFilter').value = '';
         
         loadUniversities();
         showNotification('Filters cleared', 'info');
@@ -307,7 +374,8 @@ document.addEventListener('DOMContentLoaded', function() {
             degreeType: document.getElementById('degreeFilter').value,
             field: document.getElementById('fieldFilter').value,
             minCGPA: document.getElementById('cgpaFilter').value,
-            sortBy: document.getElementById('sortBy').value
+            sortBy: document.getElementById('sortBy').value,
+            wishlist: document.getElementById('wishlistFilter').value
         };
     }
 
@@ -315,6 +383,18 @@ document.addEventListener('DOMContentLoaded', function() {
     sortBy.addEventListener('change', function() {
         const filters = getFilters();
         loadUniversities(filters);
+    });
+
+    // Wishlist filter functionality
+    document.getElementById('wishlistFilter').addEventListener('change', function() {
+        const filters = getFilters();
+        loadUniversities(filters);
+        
+        if (this.value === 'wishlist') {
+            showNotification('Showing your wishlist', 'info');
+        } else {
+            showNotification('Showing all universities', 'info');
+        }
     });
 
     // Enter key search

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholarship Application - Global University Guidance Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="application-container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <i class="fas fa-graduation-cap"></i>
+                <span>Global University Guidance</span>
+            </div>
+            <div class="nav-menu">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="guidance.html" class="nav-link">
+                    <i class="fas fa-university"></i> University Guidance
+                </a>
+                <a href="resume.html" class="nav-link">
+                    <i class="fas fa-file-alt"></i> Resume Builder
+                </a>
+                <a href="calculator.html" class="nav-link">
+                    <i class="fas fa-calculator"></i> Cost Calculator
+                </a>
+                <a href="scholarship.html" class="nav-link">
+                    <i class="fas fa-money-bill-wave"></i> Scholarships
+                </a>
+                <a href="#" id="logoutBtn" class="nav-link logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header Section -->
+            <section class="application-header">
+                <div class="header-content">
+                    <h1>Scholarship Application</h1>
+                    <p id="scholarshipName">Loading scholarship details...</p>
+                </div>
+                <div class="header-progress">
+                    <div class="progress-steps">
+                        <div class="step active">
+                            <span class="step-number">1</span>
+                            <span class="step-label">Personal Info</span>
+                        </div>
+                        <div class="step">
+                            <span class="step-number">2</span>
+                            <span class="step-label">Education</span>
+                        </div>
+                        <div class="step">
+                            <span class="step-number">3</span>
+                            <span class="step-label">Statement</span>
+                        </div>
+                        <div class="step">
+                            <span class="step-number">4</span>
+                            <span class="step-label">Review</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Application Form -->
+            <section class="application-form-section">
+                <form id="scholarshipApplicationForm" class="application-form">
+                    <!-- Scholarship Info -->
+                    <div class="scholarship-info-card">
+                        <h3>Scholarship Details</h3>
+                        <div class="scholarship-details">
+                            <div class="detail-row">
+                                <span class="label">Scholarship:</span>
+                                <span id="scholarshipTitle">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Provider:</span>
+                                <span id="scholarshipProvider">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Amount:</span>
+                                <span id="scholarshipAmount">-</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Deadline:</span>
+                                <span id="scholarshipDeadline">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personal Information Section -->
+                    <div class="form-section">
+                        <h2><i class="fas fa-user"></i> Personal Information</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="fullName">Full Name *</label>
+                                <input type="text" id="fullName" name="fullName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email Address *</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" name="phone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="nationality">Nationality *</label>
+                                <select id="nationality" name="nationality" required>
+                                    <option value="">Select Nationality</option>
+                                    <option value="Indian">Indian</option>
+                                    <option value="American">American</option>
+                                    <option value="British">British</option>
+                                    <option value="Canadian">Canadian</option>
+                                    <option value="Australian">Australian</option>
+                                    <option value="German">German</option>
+                                    <option value="French">French</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education Section -->
+                    <div class="form-section">
+                        <h2><i class="fas fa-graduation-cap"></i> Education Details</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="currentEducation">Current Education Level *</label>
+                                <select id="currentEducation" name="currentEducation" required>
+                                    <option value="">Select Education Level</option>
+                                    <option value="High School">High School</option>
+                                    <option value="Bachelor's">Bachelor's Degree</option>
+                                    <option value="Master's">Master's Degree</option>
+                                    <option value="PhD">PhD</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="currentGPA">Current GPA/Percentage *</label>
+                                <input type="text" id="currentGPA" name="currentGPA" placeholder="e.g., 3.8 or 85%" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="fieldOfStudy">Field of Study *</label>
+                                <select id="fieldOfStudy" name="fieldOfStudy" required>
+                                    <option value="">Select Field</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Engineering">Engineering</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Medicine">Medicine</option>
+                                    <option value="Arts">Arts</option>
+                                    <option value="Science">Science</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="university">Current University/Institution</label>
+                                <input type="text" id="university" name="university">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personal Statement Section -->
+                    <div class="form-section">
+                        <h2><i class="fas fa-pen"></i> Personal Statement</h2>
+                        <div class="form-group">
+                            <label for="personalStatement">Why do you deserve this scholarship? *</label>
+                            <textarea id="personalStatement" name="personalStatement" rows="6" required
+                                placeholder="Please explain why you are applying for this scholarship and why you believe you deserve it. Include your academic achievements, career goals, and how this scholarship will help you achieve them."></textarea>
+                            <small>Minimum 5 words</small>
+                        </div>
+                    </div>
+
+                    <!-- Additional Information Section -->
+                    <div class="form-section">
+                        <h2><i class="fas fa-file-alt"></i> Additional Information</h2>
+                        <div class="form-group">
+                            <label for="additionalInfo">Additional Information (Optional)</label>
+                            <textarea id="additionalInfo" name="additionalInfo" rows="4"
+                                placeholder="Any additional information you would like to provide to support your application."></textarea>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" id="termsAgree" name="termsAgree" required>
+                            <label for="termsAgree">
+                                I certify that all information provided is accurate and complete. I understand that providing false information may result in the rejection of my application. *
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Section -->
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="goBack()">
+                            <i class="fas fa-arrow-left"></i> Back to Scholarships
+                        </button>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-paper-plane"></i> Submit Application
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script src="scholarship-application.js"></script>
+</body>
+</html>

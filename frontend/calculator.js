@@ -1592,8 +1592,28 @@ document.addEventListener('DOMContentLoaded', function() {
         const selectedUniversityId = localStorage.getItem('selectedUniversity');
         if (selectedUniversityId) {
             const select = document.getElementById('universitySelect');
-            select.value = selectedUniversityId;
-            loadUniversityBtn.click();
+            
+            // Find the option with the matching university ID
+            let foundOption = null;
+            for (let i = 0; i < select.options.length; i++) {
+                if (select.options[i].value === selectedUniversityId) {
+                    foundOption = select.options[i];
+                    break;
+                }
+            }
+            
+            if (foundOption) {
+                select.value = selectedUniversityId;
+                const universityData = JSON.parse(foundOption.getAttribute('data-university'));
+                if (universityData) {
+                    populateUniversityDetails(universityData);
+                    showNotification('University loaded successfully', 'success');
+                }
+            } else {
+                console.warn('University not found in dropdown:', selectedUniversityId);
+                showNotification('Selected university not found', 'error');
+            }
+            
             localStorage.removeItem('selectedUniversity');
         }
     }
@@ -1647,5 +1667,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Initialize
     loadUniversities();
     loadSavedCalculation();
-    loadSelectedUniversity();
+    
+    // Load selected university after universities are loaded
+    setTimeout(() => {
+        loadSelectedUniversity();
+    }, 1000);
 });

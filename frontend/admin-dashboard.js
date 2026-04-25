@@ -163,9 +163,6 @@ function displayUniversities(universities) {
             <div class="data-header">
                 <h3>${university.name}</h3>
                 <div class="data-actions">
-                    <button class="btn-edit" onclick="editUniversity('${university._id}')">
-                        <i class="fas fa-edit"></i>
-                    </button>
                     <button class="btn-delete" onclick="deleteUniversity('${university._id}')">
                         <i class="fas fa-trash"></i>
                     </button>

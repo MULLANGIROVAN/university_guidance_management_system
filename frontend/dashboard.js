@@ -42,13 +42,26 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p>Loading recommendations...</p>
                 </div>
             `;
-
+            
+            // Get user data from localStorage
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user) {
+                console.error('No user data found in localStorage');
+                container.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Please log in to see recommendations</p>
+                    </div>
+                `;
+                return;
+            }
+            
             const response = await fetch(`/api/universities/recommended?qualification=${encodeURIComponent(user.highestQualification)}&field=${encodeURIComponent(user.preferredField)}&country=${encodeURIComponent(user.preferredCountry)}&cgpa=${user.cgpaPercentage}`, {
                 headers: {
-                    'Authorization': `Bearer ${token}`
+                    'Authorization': `Bearer ${localStorage.getItem('token')}`
                 }
             });
-
+            
             if (response.ok) {
                 const universities = await response.json();
                 displayUniversities(universities);
@@ -74,29 +87,29 @@ document.addEventListener('DOMContentLoaded', function() {
             // Show sample universities when database is empty
             const sampleUniversities = [
                 {
-                    _id: 'sample1',
-                    name: 'Massachusetts Institute of Technology (MIT)',
+                    _id: 'uni1',
+                    name: 'Massachusetts Institute of Technology',
                     ranking: 1,
                     location: 'Cambridge',
                     country: 'USA',
                     degreeType: 'Master',
-                    courses: ['Computer Science', 'Engineering', 'Business'],
-                    tuitionFeesPerYear: 55000,
-                    minimumCGPA: 3.5
+                    courses: ['Computer Science', 'Engineering', 'Physics'],
+                    tuitionFeesPerYear: 55800,
+                    minimumCGPA: 3.8
                 },
                 {
-                    _id: 'sample2',
+                    _id: 'uni2',
                     name: 'Stanford University',
                     ranking: 2,
                     location: 'Stanford',
                     country: 'USA',
                     degreeType: 'Master',
-                    courses: ['Computer Science', 'Engineering', 'Medicine'],
-                    tuitionFeesPerYear: 58000,
+                    courses: ['Computer Science', 'Engineering', 'Business'],
+                    tuitionFeesPerYear: 58500,
                     minimumCGPA: 3.7
                 },
                 {
-                    _id: 'sample3',
+                    _id: 'uni3',
                     name: 'Harvard University',
                     ranking: 3,
                     location: 'Cambridge',
@@ -114,6 +127,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
         container.innerHTML = universities.map(uni => `
             <div class="university-card">
+                <div class="corner-decoration top-left"></div>
+                <div class="corner-decoration bottom-right"></div>
+                <div class="gradient-overlay"></div>
                 <div class="university-header">
                     <h3>${uni.name}</h3>
                     <span class="university-ranking">#${uni.ranking || 'N/A'}</span>
@@ -139,14 +155,6 @@ document.addEventListener('DOMContentLoaded', function() {
                         <i class="fas fa-chart-line"></i>
                         <span>Min CGPA: ${uni.minimumCGPA}</span>
                     </div>
-                </div>
-                <div class="university-actions">
-                    <button class="btn-primary btn-sm" onclick="viewUniversity('${uni._id}')">
-                        <i class="fas fa-eye"></i> View Details
-                    </button>
-                    <button class="btn-secondary btn-sm" onclick="calculateCost('${uni._id}')">
-                        <i class="fas fa-calculator"></i> Calculate Cost
-                    </button>
                 </div>
             </div>
         `).join('');
@@ -268,36 +276,22 @@ document.addEventListener('DOMContentLoaded', function() {
         return date.toLocaleDateString();
     }
 
-    // Clear notifications
-    window.clearNotifications = async function() {
-        try {
-            const token = localStorage.getItem('token');
-            const response = await fetch('/api/notifications/clear', {
-                method: 'DELETE',
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-
-            if (response.ok) {
-                const notificationsContent = document.getElementById('notificationsContent');
-                notificationsContent.innerHTML = `
-                    <div class="no-notifications">
-                        <p>No new updates</p>
-                    </div>
-                `;
-                showNotification('Notifications cleared', 'success');
-            } else {
-                throw new Error('Failed to clear notifications');
-            }
-        } catch (error) {
-            console.error('Error clearing notifications:', error);
-            showNotification('Failed to clear notifications', 'error');
-        }
+    // Clear notifications (frontend only)
+    window.clearNotifications = function() {
+        const notificationsContent = document.getElementById('notificationsContent');
+        notificationsContent.innerHTML = `
+            <div class="no-notifications">
+                <p>No new updates</p>
+            </div>
+        `;
+        showNotification('Notifications cleared', 'success');
     };
 
     // Initialize
     loadUserData();
     loadRecommendedUniversities();
     loadDashboardNotifications();
+    
+    // Refresh notifications every 30 seconds to show new ones
+    setInterval(loadDashboardNotifications, 30000);
 });
